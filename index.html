@@ -1,0 +1,931 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#9f1d22">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="XSMB">
+<base target="_top">
+<title>XSMB – Kết quả, Lô, Đề</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fs: 18px;
+    --bg:#f3f0eb; --panel:#ffffff; --panel2:#f8f5f0; --ink:#111; --mute:#5f5a55; --line:#e3ddd4;
+    --red:#b3161d; --red2:#fde8e6; --gold:#b7841d; --gold2:#fdf3dc; --green:#167a3a;
+  }
+  [data-theme=dark] {
+    --bg:#0e0c0b; --panel:#1b1816; --panel2:#24201d; --ink:#f7f3ee; --mute:#b5aea7; --line:#36302b;
+    --red:#ff5a5f; --red2:#3b1616; --gold:#f0be55; --gold2:#2e2512; --green:#3ccf74;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { font-size:var(--fs); }
+  body { margin:0; font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif; background:var(--bg); color:var(--ink);
+         line-height:1.45; font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; padding-bottom:calc(5.2rem + env(safe-area-inset-bottom)); }
+  button, input, textarea { font:inherit; color:inherit; }
+  .wrap { max-width:720px; margin:0 auto; padding:0 .75rem; }
+
+  /* ---------- Thanh trên ---------- */
+  .top { position:sticky; top:0; z-index:20; background:linear-gradient(135deg,#a3161d,#6e0d12); color:#fff; padding:.55rem 0; padding-top:calc(.55rem + env(safe-area-inset-top)); box-shadow:0 2px 8px rgba(0,0,0,.15); }
+  .top .wrap { display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
+  .top h1 { margin:0; font-size:1.2rem; font-weight:800; }
+  .top .clock { font-size:.9rem; font-weight:600; opacity:.95; text-align:right; line-height:1.25; }
+  .top .clock small { display:block; font-size:.72rem; opacity:.85; font-weight:500; }
+  .livedot { display:inline-block; width:.6rem; height:.6rem; border-radius:50%; background:#ffd54a; margin-right:.35rem; animation:blink 1s infinite; vertical-align:middle; }
+  @keyframes blink { 50% { opacity:.2; } }
+
+  /* ---------- Thanh dưới ---------- */
+  .tabbar { position:fixed; left:0; right:0; bottom:0; z-index:30; background:var(--panel); border-top:1px solid var(--line);
+            box-shadow:0 -4px 14px rgba(0,0,0,.08); padding-bottom:env(safe-area-inset-bottom); }
+  .tabbar .wrap { display:grid; grid-template-columns:repeat(5,1fr); padding:0; }
+  .tabbar button { all:unset; cursor:pointer; text-align:center; padding:.5rem 0 .55rem; color:var(--mute); font-size:.85rem; font-weight:700; }
+  .tabbar button i { display:block; font-style:normal; font-size:1.5rem; line-height:1.2; }
+  .tabbar button.act { color:var(--red); background:var(--red2); }
+
+  /* ---------- Thẻ & điều khiển ---------- */
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:1rem; padding:1rem; margin:.75rem 0; }
+  .card h2 { margin:0 0 .7rem; font-size:1.15rem; font-weight:800; }
+  .card h2 small { font-weight:500; color:var(--mute); font-size:.85rem; }
+  .muted { color:var(--mute); }
+  .note { color:var(--mute); font-size:.85rem; }
+  .big-btn { all:unset; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:.4rem; min-height:3.1rem; padding:0 1rem; border-radius:.8rem;
+             background:var(--panel2); border:2px solid var(--line); font-weight:800; font-size:1.05rem; text-align:center; box-sizing:border-box; }
+  .big-btn.pri { background:var(--red); border-color:var(--red); color:#fff; }
+  .big-btn.full { width:100%; }
+  .big-btn[disabled] { opacity:.4; cursor:default; }
+  .pick { position:relative; overflow:hidden; margin-top:.75rem; }
+  .pick input { position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer; }
+  .chips { display:flex; gap:.45rem; overflow-x:auto; padding:.15rem 0 .35rem; scrollbar-width:none; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chips button { all:unset; cursor:pointer; white-space:nowrap; padding:.5rem .85rem; border-radius:99rem; border:2px solid var(--line); background:var(--panel); font-weight:700; font-size:.95rem; }
+  .chips button.act { background:var(--red); border-color:var(--red); color:#fff; }
+  .subnav { display:grid; grid-template-columns:repeat(3,1fr); gap:.45rem; margin:.75rem 0 0; }
+  .subnav button { all:unset; cursor:pointer; text-align:center; padding:.65rem .3rem; border-radius:.75rem; border:2px solid var(--line); background:var(--panel); font-weight:700; font-size:.92rem; line-height:1.2; }
+  .subnav button.act { border-color:var(--red); background:var(--red2); color:var(--red); }
+  .inp { font-size:1.5rem; font-weight:800; letter-spacing:.2rem; text-align:center; width:100%; min-height:3.2rem; border-radius:.8rem; border:2px solid var(--line); background:var(--panel); color:var(--ink); }
+  .inp:focus, .fin:focus, textarea:focus { outline:3px solid var(--gold); }
+
+  /* ---------- Thẻ một ngày ---------- */
+  .dayhead { display:flex; align-items:center; justify-content:space-between; gap:.6rem; margin-bottom:.7rem; }
+  .dayhead .t { font-weight:800; font-size:1.15rem; line-height:1.2; }
+  .dayhead .t small { display:block; font-size:.85rem; color:var(--mute); font-weight:600; }
+  .dechip { all:unset; cursor:pointer; display:flex; align-items:center; gap:.4rem; padding:.25rem .3rem .25rem .8rem; border-radius:99rem; background:var(--gold2); border:2px solid var(--gold); font-weight:800; }
+  .dechip b { display:inline-grid; place-items:center; min-width:2.7rem; height:2.7rem; border-radius:50%; background:var(--red); color:#fff; font-size:1.35rem; }
+  .tag { display:inline-block; padding:.05rem .5rem; border-radius:99rem; font-size:.75rem; font-weight:700; background:var(--red2); color:var(--red); vertical-align:middle; }
+  .tag.g { background:var(--gold2); color:var(--gold); }
+  .daynote { margin-top:.6rem; padding:.6rem .7rem; border-radius:.7rem; background:var(--gold2); border-left:4px solid var(--gold); font-size:.95rem; white-space:pre-wrap; }
+  .editbtn { all:unset; cursor:pointer; display:block; text-align:center; margin-top:.7rem; padding:.6rem; border-radius:.7rem; border:2px dashed var(--line); color:var(--mute); font-weight:700; }
+
+  /* ---------- Bảng kết quả ---------- */
+  .kq { border:1px solid var(--line); border-radius:.9rem; overflow:hidden; }
+  .kq .r { display:grid; grid-template-columns:3.6rem 1fr; border-bottom:1px solid var(--line); }
+  .kq .r:last-child { border-bottom:0; }
+  .kq .lb { background:var(--panel2); color:var(--mute); font-weight:700; font-size:.9rem; display:flex; align-items:center; justify-content:center; text-align:center; border-right:1px solid var(--line); padding:.3rem; }
+  .kq .ns { display:grid; gap:.15rem .4rem; padding:.45rem .55rem; align-items:center; }
+  .kq .c1 { grid-template-columns:1fr; } .kq .c2 { grid-template-columns:repeat(2,1fr); } .kq .c3 { grid-template-columns:repeat(3,1fr); } .kq .c4 { grid-template-columns:repeat(4,1fr); }
+  @media (min-width:560px) { .kq .ns.k-g3 { grid-template-columns:repeat(3,1fr); } .kq .ns.k-g4 { grid-template-columns:repeat(4,1fr); } }
+  .kq .n { font-weight:800; font-size:1.4rem; text-align:center; letter-spacing:.05rem; white-space:nowrap; }
+  .kq .n em { font-style:normal; color:var(--red); }
+  .kq .r.db { background:var(--gold2); }
+  .kq .r.db .lb { color:var(--red); background:transparent; }
+  .kq .r.db .n { font-size:2.1rem; color:var(--red); letter-spacing:.25rem; }
+  .kq .r.g7 .n { color:var(--red); font-size:1.5rem; }
+  .kq .n.pend { color:var(--line); }
+  .kq .n.new { animation:pop 1.2s ease; }
+  @keyframes pop { 0% { transform:scale(1.6); color:var(--gold); } 100% { transform:scale(1); } }
+  .code { font-size:.9rem; color:var(--mute); padding:.4rem .6rem; }
+
+  /* Lô tô đầu đuôi */
+  .lt { width:100%; border-collapse:collapse; margin-top:.7rem; }
+  .lt td, .lt th { border-bottom:1px solid var(--line); padding:.35rem .3rem; text-align:left; vertical-align:middle; }
+  .lt th { font-size:.78rem; color:var(--mute); text-transform:uppercase; }
+  .lt td.d { width:2.1rem; text-align:center; font-weight:800; color:var(--red); font-size:1.1rem; background:var(--panel2); }
+  .lt .l { display:inline-block; font-weight:800; font-size:1.1rem; margin-right:.5rem; cursor:pointer; }
+  .lt .l.db { color:#fff; background:var(--red); border-radius:.35rem; padding:0 .25rem; }
+  .lt .l sup { font-size:.68rem; color:var(--red); }
+  .lt .l.db sup { color:#fff; }
+
+  /* ---------- Bi số ---------- */
+  .ball { all:unset; cursor:pointer; display:inline-grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:50%; font-weight:800; font-size:1.15rem;
+          background:radial-gradient(circle at 35% 30%,#fff 0,#fbeec9 35%,#e2b046 100%); color:#3d0a0c; box-shadow:inset 0 -2px 0 rgba(0,0,0,.15); }
+  .ball.r { background:radial-gradient(circle at 35% 30%,#ff9a9a 0,#d8262e 55%,#8b0f14 100%); color:#fff; }
+  .ball.sm { width:2.1rem; height:2.1rem; font-size:.95rem; }
+  .balls { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
+  .bx { display:flex; flex-direction:column; align-items:center; gap:.15rem; min-width:3rem; }
+  .bx small { font-size:.78rem; color:var(--mute); font-weight:600; }
+
+  /* ---------- Danh sách / bảng ---------- */
+  .list { width:100%; border-collapse:collapse; }
+  .list th { font-size:.76rem; color:var(--mute); text-transform:uppercase; text-align:left; padding:.35rem .3rem; border-bottom:2px solid var(--line); white-space:nowrap; }
+  .list td { padding:.45rem .3rem; border-bottom:1px solid var(--line); font-size:1rem; vertical-align:middle; }
+  .list tr:last-child td { border-bottom:0; }
+  .list .num { text-align:right; font-weight:700; }
+  .list th.num { text-align:right; }
+  .list th.sort { cursor:pointer; color:var(--ink); }
+  .list th.sort.on { color:var(--red); }
+  .list tr[data-d] { cursor:pointer; }
+  .bar { height:.45rem; border-radius:.3rem; background:var(--red2); overflow:hidden; min-width:3rem; }
+  .bar i { display:block; height:100%; background:linear-gradient(90deg,var(--gold),var(--red)); }
+  .scroll { overflow:auto; -webkit-overflow-scrolling:touch; }
+  .kv { display:grid; grid-template-columns:repeat(2,1fr); gap:.5rem; }
+  .kv div { background:var(--panel2); border:1px solid var(--line); border-radius:.75rem; padding:.55rem .7rem; }
+  .kv small { display:block; color:var(--mute); font-size:.82rem; font-weight:600; }
+  .kv b { font-size:1.45rem; color:var(--red); }
+  .kv span { font-size:.82rem; color:var(--mute); }
+
+  .heat { display:grid; grid-template-columns:repeat(10,1fr); gap:.2rem; }
+  .heat button { all:unset; cursor:pointer; text-align:center; border-radius:.4rem; padding:.3rem 0; font-size:.68rem; line-height:1.15; }
+  .heat b { display:block; font-size:.95rem; }
+
+  .degrid { display:grid; grid-template-columns:repeat(4,1fr); gap:.45rem; }
+  .degrid button { all:unset; cursor:pointer; text-align:center; background:var(--panel2); border:1px solid var(--line); border-radius:.75rem; padding:.4rem 0 .35rem; }
+  .degrid b { display:block; font-size:1.75rem; font-weight:800; color:var(--red); line-height:1.1; }
+  .degrid small { font-size:.76rem; color:var(--mute); font-weight:600; }
+  .degrid button.kep b { color:var(--gold); }
+
+  .dt { border-collapse:collapse; width:100%; }
+  .dt th, .dt td { border:1px solid var(--line); text-align:center; padding:.3rem .1rem; }
+  .dt th { font-size:.8rem; background:var(--panel2); color:var(--mute); }
+  .dt td { font-weight:800; font-size:1.1rem; color:var(--red); cursor:pointer; min-width:2.2rem; }
+  .dt td.e { color:var(--line); cursor:default; }
+  .dt td.kep { color:var(--gold); }
+  .dt td.lbl, .dt th.lbl { font-size:.75rem; color:var(--mute); font-weight:600; position:sticky; left:0; background:var(--panel2); cursor:default; }
+  .dt td.today { background:var(--gold2); }
+
+  .mx { border-collapse:collapse; }
+  .mx th, .mx td { border:1px solid var(--line); text-align:center; padding:.2rem .25rem; font-size:.8rem; min-width:1.7rem; }
+  .mx th { background:var(--panel2); font-weight:600; color:var(--mute); position:sticky; top:0; }
+  .mx .f { position:sticky; left:0; background:var(--panel2); font-weight:800; color:var(--ink); z-index:1; cursor:pointer; }
+  .mx .c1 { background:#f6dc95; color:#111; font-weight:800; } .mx .c2 { background:#e0565c; color:#fff; font-weight:800; } .mx .c3 { background:#7a0d12; color:#fff; font-weight:800; }
+
+  .lose { padding:.8rem; border-radius:.8rem; background:var(--panel2); border:1px solid var(--line); margin-top:.6rem; color:var(--mute); font-weight:600; }
+  .err { padding:.7rem; border-radius:.7rem; background:var(--red2); color:var(--red); font-weight:700; margin-top:.6rem; }
+
+  .live { border:2px solid var(--red); }
+  .badge { display:inline-flex; align-items:center; gap:.35rem; padding:.2rem .7rem; border-radius:99rem; background:var(--red); color:#fff; font-weight:800; font-size:.85rem; }
+  .badge.done { background:var(--green); }
+  .prog { height:.55rem; border-radius:.3rem; background:var(--panel2); overflow:hidden; margin:.6rem 0; }
+  .prog i { display:block; height:100%; background:linear-gradient(90deg,var(--gold),var(--red)); transition:width .6s; }
+
+  /* ---------- Bảng trượt (chi tiết số / sửa) ---------- */
+  .sheet-bg { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:50; display:none; }
+  .sheet { position:fixed; left:0; right:0; bottom:0; z-index:51; max-height:90vh; overflow:auto; background:var(--bg); border-radius:1.2rem 1.2rem 0 0;
+           transform:translateY(105%); transition:transform .25s ease; padding-bottom:calc(1rem + env(safe-area-inset-bottom)); max-width:720px; margin:0 auto; }
+  .sheet.open { transform:none; }
+  .sheet-h { position:sticky; top:0; background:var(--panel); padding:.7rem .9rem; display:flex; align-items:center; justify-content:space-between; gap:.5rem; border-bottom:1px solid var(--line); z-index:2; }
+  .sheet-h .t { font-weight:800; font-size:1.1rem; display:flex; align-items:center; gap:.6rem; }
+  .sheet-h .ball { width:3rem; height:3rem; font-size:1.4rem; cursor:default; }
+  .sheet-h .x { all:unset; cursor:pointer; font-size:1rem; font-weight:800; padding:.55rem 1rem; border-radius:.7rem; background:var(--panel2); border:2px solid var(--line); }
+
+  /* Form sửa */
+  .frow { display:grid; grid-template-columns:4.2rem 1fr; gap:.5rem; align-items:center; padding:.45rem 0; border-bottom:1px solid var(--line); }
+  .frow > label { font-weight:700; color:var(--mute); font-size:.9rem; }
+  .fgrid { display:grid; gap:.35rem; }
+  .fgrid.c1 { grid-template-columns:1fr; } .fgrid.c2 { grid-template-columns:repeat(2,1fr); } .fgrid.c3 { grid-template-columns:repeat(3,1fr); } .fgrid.c4 { grid-template-columns:repeat(4,1fr); }
+  .fin { width:100%; min-height:2.8rem; border-radius:.6rem; border:2px solid var(--line); background:var(--panel); text-align:center; font-weight:800; font-size:1.15rem; padding:0 .2rem; }
+  .fin.bad { border-color:var(--red); background:var(--red2); }
+  textarea.fin { text-align:left; font-weight:500; font-size:1rem; padding:.5rem; min-height:4.5rem; }
+
+  .menu { display:grid; gap:.55rem; }
+  .menu button { all:unset; cursor:pointer; display:flex; align-items:center; gap:.8rem; padding:.95rem 1rem; border-radius:.9rem; background:var(--panel); border:1px solid var(--line); font-weight:700; font-size:1.05rem; }
+  .menu button i { font-style:normal; font-size:1.4rem; width:2rem; text-align:center; }
+  .menu button span { margin-left:auto; color:var(--mute); }
+  .fsrow { display:grid; grid-template-columns:1fr 1fr 1fr; gap:.5rem; }
+  .fsrow .big-btn.act { border-color:var(--red); color:var(--red); background:var(--red2); }
+  .back { all:unset; cursor:pointer; font-weight:800; color:var(--red); padding:.8rem 0 .2rem; font-size:1.05rem; }
+
+  .toast { position:fixed; left:50%; bottom:calc(6rem + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(1rem); background:#222; color:#fff; padding:.75rem 1.1rem; border-radius:.8rem;
+           font-weight:700; z-index:60; opacity:0; transition:all .25s; pointer-events:none; max-width:90vw; text-align:center; }
+  .toast.show { opacity:1; transform:translateX(-50%); }
+  .offline { background:#fff3cd; color:#6b4e00; text-align:center; font-weight:700; font-size:.85rem; padding:.35rem; display:none; }
+  .loading { text-align:center; padding:4rem 1rem; color:var(--mute); }
+  .spin { width:2.4rem; height:2.4rem; border-radius:50%; border:.25rem solid var(--line); border-top-color:var(--red); animation:sp .8s linear infinite; margin:0 auto 1rem; }
+  @keyframes sp { to { transform:rotate(360deg); } }
+  .foot { text-align:center; font-size:.78rem; color:var(--mute); margin:1.2rem 0; }
+  .view { display:none; } .view.act { display:block; }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>Xổ số miền Bắc</h1>
+  <div class="clock"><span id="liveDot"></span><span id="clock"></span><small id="syncInfo"></small></div>
+</div></header>
+<div class="offline" id="offline">Đang không có mạng – xem dữ liệu đã lưu trên máy</div>
+
+<div class="wrap">
+  <div id="boot" class="loading"><div class="spin"></div>Đang tải kết quả…<br><span class="note">Lần đầu có thể mất khoảng 30 giây</span></div>
+
+  <!-- ===== KẾT QUẢ ===== -->
+  <section class="view" id="v-kq">
+    <label class="big-btn full pick">📅 Chọn ngày để xem<input type="date" id="kqPick" aria-label="Chọn ngày"></label>
+    <div id="kqLive"></div>
+    <div id="kqList"></div>
+    <button class="big-btn full" id="kqMore" style="margin:.5rem 0">Xem thêm 30 ngày</button>
+  </section>
+
+  <!-- ===== LÔ ===== -->
+  <section class="view" id="v-lo">
+    <div class="subnav" id="loSub"></div>
+    <div id="loRange" class="chips" style="margin-top:.6rem"></div>
+    <div id="loOut"></div>
+  </section>
+
+  <!-- ===== ĐỀ ===== -->
+  <section class="view" id="v-de">
+    <div class="subnav" id="deSub"></div>
+    <div id="deRange" class="chips" style="margin-top:.6rem"></div>
+    <div id="deOut"></div>
+  </section>
+
+  <!-- ===== TRA SỐ ===== -->
+  <section class="view" id="v-tra">
+    <div class="card">
+      <h2>Tra một con số</h2>
+      <input class="inp" id="traNum" inputmode="numeric" maxlength="5" placeholder="VD: 68" autocomplete="off">
+      <div style="height:.6rem"></div>
+      <button class="big-btn pri full" id="traBtn">Tra cứu</button>
+      <p class="note" style="margin:.6rem 0 0">Nhập 2 số để xem cả Lô và Đề. Nhập 3–5 số để tìm theo đuôi các giải.</p>
+    </div>
+    <div id="traOut"></div>
+  </section>
+
+  <!-- ===== THÊM ===== -->
+  <section class="view" id="v-them"><div id="themOut"></div></section>
+
+  <p class="foot">Dữ liệu tham khảo – đối chiếu kết quả chính thức của XSKT Thủ đô.<br>Thống kê không dự đoán được kết quả.</p>
+</div>
+
+<nav class="tabbar"><div class="wrap" id="tabs">
+  <button data-v="kq" class="act"><i>🎯</i>Kết quả</button>
+  <button data-v="lo"><i>🔢</i>Lô</button>
+  <button data-v="de"><i>⭐</i>Đề</button>
+  <button data-v="tra"><i>🔍</i>Tra số</button>
+  <button data-v="them"><i>☰</i>Thêm</button>
+</div></nav>
+
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet"><div class="sheet-h"><div class="t" id="sheetT"></div><button class="x" id="sheetX">Đóng ✕</button></div><div class="wrap" id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  // ================= CẤU HÌNH =================
+  // Địa chỉ web app Apps Script (dùng khi app chạy ngoài Apps Script, ví dụ bản cài trên điện thoại)
+  const API_URL = 'https://script.google.com/macros/s/AKfycbywQFA2vKFPXL9VnmNO8WduFb82OZtGRj9JhnSk-BmUiygyaiUsp3gh95zVC4_QCSxNQw/exec';
+  // API trực tiếp của nguồn (cho phép gọi thẳng từ trình duyệt) – độ trễ thấp nhất
+  const LIVE_JSON = 'https://live.xoso.com.vn/lotteryLive/1/';
+  const LIVE_FROM = 18 * 60 + 10, LIVE_TO = 18 * 60 + 45;   // 18:10 – 18:45 giờ VN
+  const LIVE_EVERY = 4000;                                   // hỏi kết quả mỗi 4 giây khi đang quay
+
+  // ================= HẰNG SỐ =================
+  const $ = id => document.getElementById(id);
+  const ORDER = ['db','g1','g2','g3','g4','g5','g6','g7'];
+  const DRAW = ['g1','g2','g3','g4','g5','g6','g7','db'];
+  const COUNT = { db:1, g1:1, g2:2, g3:6, g4:4, g5:6, g6:3, g7:4 };
+  const LEN = { db:5, g1:5, g2:5, g3:5, g4:4, g5:4, g6:3, g7:2 };
+  const COLS = { db:1, g1:1, g2:2, g3:2, g4:2, g5:3, g6:3, g7:4 };
+  const LBL = { db:'Đặc biệt', g1:'Nhất', g2:'Nhì', g3:'Ba', g4:'Tư', g5:'Năm', g6:'Sáu', g7:'Bảy' };
+  const PNAME = { db:'Giải đặc biệt', g1:'Giải nhất', g2:'Giải nhì', g3:'Giải ba', g4:'Giải tư', g5:'Giải năm', g6:'Giải sáu', g7:'Giải bảy' };
+  const WD = ['Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7','Chủ nhật'];
+  const WDS = ['T2','T3','T4','T5','T6','T7','CN'];
+  const P2 = i => String(i).padStart(2, '0');
+  const NUMS = Array.from({ length: 100 }, (_, i) => P2(i));
+  const S = { raw: [], rows: [], byDate: {}, ver: '', now: '', view: 'kq', kqCount: 30, liveDay: null, lastLive: null, liveTimer: 0,
+              loSub: 'today', loN: 30, deSub: 'recent', deN: 100, them: 'menu', deWeeks: 12, hsMonth: '', wdPick: null, fullSort: 'c' };
+  const hasGAS = typeof google !== 'undefined' && google.script && google.script.run;
+
+  // ================= TIỆN ÍCH =================
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const vnNow = () => new Date(Date.now() + (new Date().getTimezoneOffset() + 420) * 60000);
+  const todayStr = () => { const d = vnNow(); return P2(d.getDate()) + '/' + P2(d.getMonth() + 1) + '/' + d.getFullYear(); };
+  const toISO = d => { const p = d.split('/'); return p[2] + '-' + p[1] + '-' + p[0]; };
+  const fromISO = s => { const p = s.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; };
+  const dUTC = d => { const p = d.split('/'); return Date.UTC(+p[2], p[1] - 1, +p[0]); };
+  const wdOf = d => { const w = new Date(dUTC(d)).getUTCDay(); return w ? 'Thứ ' + (w + 1) : 'Chủ nhật'; };
+  const dm = d => String(d).slice(0, 5);
+  const pct = (a, b) => b ? Math.round(a * 100 / b) + '%' : '–';
+  const bar = (v, m) => '<div class="bar"><i style="width:' + (m ? Math.round(v * 100 / m) : 0) + '%"></i></div>';
+  const ball = (n, red, sm) => '<button class="ball' + (red ? ' r' : '') + (sm ? ' sm' : '') + '" data-n="' + n + '">' + n + '</button>';
+  const bx = (n, sub, red) => '<div class="bx">' + ball(n, red) + '<small>' + sub + '</small></div>';
+  const none = '<p class="muted" style="margin:0">Không có.</p>';
+  const card = (title, body, sub) => '<div class="card"><h2>' + title + (sub ? ' <small>' + sub + '</small>' : '') + '</h2>' + body + '</div>';
+  const table = (head, rows, num) => '<div class="scroll"><table class="list"><thead><tr>' + head.map((h, i) => '<th' + ((num || []).includes(i) ? ' class="num"' : '') + '>' + h + '</th>').join('') +
+    '</tr></thead><tbody>' + rows.map(r => '<tr' + (r.d ? ' data-d="' + r.d + '"' : '') + '>' + (r.c || r).map((c, i) => '<td' + ((num || []).includes(i) ? ' class="num"' : '') + '>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+  function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), ms || 2500); }
+  const store = {
+    get(k, def) { try { const v = localStorage.getItem(k); return v == null ? def : JSON.parse(v); } catch (e) { return def; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* đầy bộ nhớ */ } }
+  };
+
+  /** Gọi hàm máy chủ: trong Apps Script dùng google.script.run, ngoài thì gọi API JSON. */
+  function call(fn, arg) {
+    if (hasGAS) return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](arg));
+    const isWrite = fn === 'saveDay' || fn === 'resetDay' || fn === 'changePin';
+    const req = isWrite
+      ? fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn, arg }), headers: { 'Content-Type': 'text/plain;charset=utf-8' } })
+      : fetch(API_URL + '?api=' + fn + '&arg=' + encodeURIComponent(JSON.stringify(arg == null ? null : arg)));
+    return req.then(r => r.json()).then(j => { if (j && j.error) { const e = new Error(j.error); e.server = true; throw e; } return j; });
+  }
+
+  function chips(el, items, cur, cb) {
+    el.innerHTML = items.map(it => '<button data-x="' + it[0] + '"' + (String(it[0]) === String(cur) ? ' class="act"' : '') + '>' + it[1] + '</button>').join('');
+    el.onclick = e => { const b = e.target.closest('button[data-x]'); if (b) cb(b.dataset.x); };
+    el.style.display = items.length ? '' : 'none';
+  }
+  function subnav(el, items, cur, cb) {
+    el.innerHTML = items.map(s => '<button data-x="' + s[0] + '"' + (s[0] === cur ? ' class="act"' : '') + '>' + s[1] + '</button>').join('');
+    el.onclick = e => { const b = e.target.closest('button[data-x]'); if (b) cb(b.dataset.x); };
+  }
+  const RANGES = () => [[3, '3 ngày'], [5, '5 ngày'], [7, '7 ngày'], [15, '15 ngày'], [30, '30 ngày'], [60, '60 ngày'], [100, '100 ngày'], [365, '1 năm'], ['all', 'Tất cả']];
+  const take = n => n === 'all' ? S.rows : S.rows.slice(0, +n);
+  const rangeLabel = rows => rows.length ? '(' + rows.length + ' kỳ, ' + dm(rows[rows.length - 1].date) + ' → ' + dm(rows[0].date) + ')' : '';
+  const pickN = v => v === 'all' ? v : +v;
+
+  // ================= DỮ LIỆU =================
+  /** raw: [[ngày, thứ, mã, ĐB, G1..G7, sửa tay, ghi chú], ...] */
+  function ingest(raw) {
+    S.raw = raw;
+    const rows = raw.map(a => {
+      const r = { date: a[0], wd: a[1] || wdOf(a[0]), code: (a[2] || '').split(' ').filter(Boolean), manual: !!a[11], note: a[12] || '', temp: !!a[13] };
+      ORDER.forEach((k, i) => { r[k] = (a[3 + i] || '').split(' ').filter(Boolean); });
+      r.t = dUTC(r.date);
+      r.lo = []; ORDER.forEach(k => r[k].forEach(n => r.lo.push(n.slice(-2))));
+      r.cnt = new Uint8Array(100); r.lo.forEach(n => r.cnt[+n]++);
+      r.de = (r.db[0] || '').slice(-2);
+      return r;
+    }).filter(r => r.db.length).sort((a, b) => b.t - a.t);
+    S.rows = rows; S.byDate = {};
+    rows.forEach((r, i) => { S.byDate[r.date] = i; });
+    S.app = NUMS.map((_, n) => { const a = []; rows.forEach((r, i) => { if (r.cnt[n]) a.push(i); }); return a; });
+    S.appDe = NUMS.map(() => []); rows.forEach((r, i) => S.appDe[+r.de].push(i));
+  }
+  const dayToRaw = (d, manual, note, temp) => [d.date, d.wd || wdOf(d.date), (d.code || []).join(' ')].concat(ORDER.map(k => (d[k] || []).join(' '))).concat([manual ? '1' : '', note || '', temp ? '1' : '']);
+  function upsertLocal(rawRow) {
+    const raw = S.raw.filter(a => a[0] !== rawRow[0]);
+    raw.push(rawRow);
+    ingest(raw);
+  }
+  function saveCache() { store.set('xsmb-data', { ver: S.ver, now: S.now, rows: S.raw.filter(a => !a[13]) }); }
+
+  function gan(idx) {
+    const T = S.rows.length;
+    if (!idx.length) return { cur: T, max: T, last: '—' };
+    let max = idx[0];
+    for (let i = 1; i < idx.length; i++) max = Math.max(max, idx[i] - idx[i - 1] - 1);
+    return { cur: idx[0], max, last: S.rows[idx[0]].date };
+  }
+  const streak = n => { let s = 0; while (s < S.rows.length && S.rows[s].cnt[n]) s++; return s; };
+  const countIn = (rows, f) => { const c = new Array(100).fill(0); rows.forEach(r => f(r, c)); return c; };
+
+  // ================= BẢNG KẾT QUẢ =================
+  function board(r, o) {
+    o = o || {};
+    let h = '<div class="kq">';
+    ORDER.forEach(k => {
+      const nums = r[k] || [];
+      let cells = '';
+      for (let i = 0; i < COUNT[k]; i++) {
+        const n = nums[i];
+        if (n) cells += '<span class="n' + (o.fresh && o.fresh.has(k + i) ? ' new' : '') + '">' + esc(n.slice(0, -2)) + '<em>' + esc(n.slice(-2)) + '</em></span>';
+        else if (o.live) cells += '<span class="n pend">' + '•'.repeat(LEN[k]) + '</span>';
+      }
+      h += '<div class="r ' + k + '"><div class="lb">' + LBL[k] + '</div><div class="ns c' + COLS[k] + ' k-' + k + '">' + cells + '</div></div>';
+    });
+    if (r.code && r.code.length) h += '<div class="code">Mã ĐB: ' + esc(r.code.join(' · ')) + '</div>';
+    return h + '</div>';
+  }
+
+  function lotoTable(r) {
+    const lo = r.lo || [];
+    if (!lo.length) return '';
+    const de = r.de || (r.db && r.db[0] || '').slice(-2);
+    const dau = Array.from({ length: 10 }, () => ({})), duoi = Array.from({ length: 10 }, () => ({}));
+    lo.forEach(n => { dau[+n[0]][n] = (dau[+n[0]][n] || 0) + 1; duoi[+n[1]][n] = (duoi[+n[1]][n] || 0) + 1; });
+    const fmt = o => { const ks = Object.keys(o).sort(); return ks.length ? ks.map(n => '<span class="l' + (n === de ? ' db' : '') + '" data-n="' + n + '">' + n + (o[n] > 1 ? '<sup>×' + o[n] + '</sup>' : '') + '</span>').join('') : '<span class="muted">–</span>'; };
+    let h = '<table class="lt"><thead><tr><th>Đầu</th><th>Lô tô</th><th>Đuôi</th><th>Lô tô</th></tr></thead><tbody>';
+    for (let i = 0; i < 10; i++) h += '<tr><td class="d">' + i + '</td><td>' + fmt(dau[i]) + '</td><td class="d">' + i + '</td><td>' + fmt(duoi[i]) + '</td></tr>';
+    return h + '</tbody></table>';
+  }
+
+  function dayCard(r) {
+    return '<div class="card" id="day-' + r.date.replace(/\//g, '') + '">' +
+      '<div class="dayhead"><div class="t">' + esc(r.wd) + ' ' + (r.manual ? '<span class="tag">đã sửa</span>' : '') + (r.temp ? '<span class="tag g">vừa quay xong</span>' : '') +
+      '<small>' + r.date + '</small></div><button class="dechip" data-n="' + r.de + '">Đề <b>' + r.de + '</b></button></div>' +
+      board(r) + lotoTable(r) +
+      (r.note ? '<div class="daynote">📝 ' + esc(r.note) + '</div>' : '') +
+      '<button class="editbtn" data-edit="' + r.date + '">✏️ Sửa / ghi chú ngày ' + dm(r.date) + '</button></div>';
+  }
+
+  // ================= KẾT QUẢ (danh sách 30 ngày) =================
+  function renderKq() {
+    renderLiveCard();
+    const list = S.rows.slice(0, S.kqCount);
+    $('kqList').innerHTML = list.map(dayCard).join('') || '<div class="lose">Chưa có dữ liệu.</div>';
+    $('kqMore').style.display = S.kqCount < S.rows.length ? '' : 'none';
+    $('kqMore').textContent = 'Xem thêm 30 ngày (đang xem ' + Math.min(S.kqCount, S.rows.length) + '/' + S.rows.length + ')';
+  }
+  function jumpTo(date) {
+    const i = S.byDate[date];
+    if (i == null) { toast('Không có kết quả ngày ' + date); return; }
+    if (i >= S.kqCount) { S.kqCount = Math.ceil((i + 1) / 30) * 30; }
+    if (S.view !== 'kq') show('kq', true); else renderKq();
+    const el = $('day-' + date.replace(/\//g, ''));
+    if (el) { el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); el.style.outline = '3px solid var(--gold)'; setTimeout(() => { el.style.outline = ''; }, 2500); }
+  }
+
+  // ================= TRỰC TIẾP (gọi thẳng nguồn) =================
+  const inLiveWindow = () => { if (window.__xsmbForceLive) return true; const t = vnNow(), m = t.getHours() * 60 + t.getMinutes(); return m >= LIVE_FROM && m <= LIVE_TO; };
+  const liveSlot = () => { const d = new Date(); return d.getUTCFullYear() + P2(d.getUTCMonth() + 1) + P2(d.getUTCDate()) + P2(d.getUTCHours()) + P2(d.getUTCMinutes()) + Math.floor(d.getUTCSeconds() / 15); };
+  function parseLiveJson(arr) {
+    const r = arr && arr[0];
+    if (!r) throw new Error('Không có dữ liệu trực tiếp');
+    const m = String(r.CrDateTime || '').match(/(\d{2})\/(\d{2})\/(\d{4})/);
+    const day = { date: m ? m[1] + '/' + m[2] + '/' + m[3] : todayStr() };
+    day.wd = wdOf(day.date);
+    ORDER.forEach(k => { day[k] = []; });
+    (r.LotPrizes || []).forEach(p => {
+      const name = String(p.Prize).toUpperCase().replace(/[^A-Z0-9Đ]/g, '');
+      const k = /DB|ĐB/.test(name) ? 'db' : name.replace(/^G/, 'g');
+      if (day[k]) day[k] = String(p.Range || '').split(/\s*-\s*/).map(s => s.trim()).filter(s => /^\d+$/.test(s));
+    });
+    day.code = String(r.SpecialCodes || '').split('-').map(s => s.trim()).filter(s => /^\d{1,2}[A-Z]{1,3}$/.test(s));
+    day.complete = DRAW.every(k => day[k].length === COUNT[k]);
+    return day;
+  }
+  function fetchLive() {
+    return fetch(LIVE_JSON + liveSlot(), { cache: 'no-store' }).then(r => r.json()).then(parseLiveJson)
+      .catch(() => call('getLive').then(lv => { if (!lv || !lv.result) throw new Error('no live'); const d = lv.result; d.wd = wdOf(d.date); return d; }));
+  }
+  function liveTick() {
+    clearTimeout(S.liveTimer);
+    if (!inLiveWindow() || document.hidden) { S.liveTimer = setTimeout(liveTick, 30000); return; }
+    fetchLive().then(day => {
+      if (day.date !== todayStr()) { S.liveDay = null; return; }
+      S.liveDay = day;
+      if (day.complete && S.byDate[day.date] == null) {
+        upsertLocal(dayToRaw(day, false, '', true));        // hiện ngay vào danh sách, máy chủ sẽ lưu sau
+        setTimeout(refreshData, 90000);
+        rerender();
+      } else if (S.view === 'kq') renderLiveCard();
+      setLiveDot();
+    }).catch(() => {}).then(() => {
+      const done = S.liveDay && S.liveDay.complete;
+      S.liveTimer = setTimeout(liveTick, done ? 60000 : LIVE_EVERY);
+    });
+  }
+  function renderLiveCard() {
+    const d = S.liveDay;
+    if (!d || d.complete || d.date !== todayStr() || !inLiveWindow()) { $('kqLive').innerHTML = ''; return; }
+    d.lo = []; ORDER.forEach(k => d[k].forEach(n => d.lo.push(n.slice(-2))));
+    d.de = (d.db[0] || '').slice(-2);
+    let filled = 0, prize = '', latest = '';
+    DRAW.forEach(k => { filled += d[k].length; if (d[k].length) latest = d[k][d[k].length - 1]; if (!prize && d[k].length < COUNT[k]) prize = PNAME[k]; });
+    const nums = new Set(), fresh = new Set();
+    DRAW.forEach(k => d[k].forEach((n, i) => { nums.add(k + i); if (S.lastLive && !S.lastLive.has(k + i)) fresh.add(k + i); }));
+    S.lastLive = nums;
+    const t = vnNow();
+    $('kqLive').innerHTML = '<div class="card live"><h2>🔴 Trực tiếp ' + d.wd + ' ' + dm(d.date) + ' <span class="badge">' + (filled ? 'Đang quay' : 'Chờ quay 18:15') + '</span></h2>' +
+      '<div class="note">' + (filled ? 'Đang quay <b>' + prize + '</b> · số mới nhất <b style="color:var(--red)">' + latest + '</b> · ' : '') + filled + '/27 số · cập nhật ' + P2(t.getHours()) + ':' + P2(t.getMinutes()) + ':' + P2(t.getSeconds()) + '</div>' +
+      '<div class="prog"><i style="width:' + (filled * 100 / 27) + '%"></i></div>' + board(d, { live: true, fresh }) + lotoTable(d) + '</div>';
+  }
+  function setLiveDot() { $('liveDot').innerHTML = S.liveDay && !S.liveDay.complete && S.liveDay.date === todayStr() && inLiveWindow() ? '<span class="livedot"></span>' : ''; }
+
+  // ================= LÔ =================
+  const LO_SUBS = [['today', 'Lô hôm nay'], ['hot', 'Về nhiều'], ['it', 'Về ít'], ['gan', 'Lô gan'], ['streak', 'Về liên tiếp'], ['nhay', 'Nhiều nháy'],
+                   ['kep', 'Lô kép'], ['dd', 'Đầu – đuôi'], ['heat', 'Bảng 00–99'], ['full', 'Bảng đầy đủ']];
+  function renderLo() {
+    subnav($('loSub'), LO_SUBS, S.loSub, v => { S.loSub = v; renderLo(); });
+    if (['hot', 'it', 'nhay', 'dd', 'heat', 'full'].includes(S.loSub)) chips($('loRange'), RANGES(), S.loN, v => { S.loN = pickN(v); renderLo(); });
+    else chips($('loRange'), [], '', null);
+    const R = S.rows, rows = take(S.loN), N = rows.length;
+    const cnt = countIn(rows, (r, c) => r.lo.forEach(n => c[+n]++));
+    const days = countIn(rows, (r, c) => { for (let i = 0; i < 100; i++) if (r.cnt[i]) c[i]++; });
+    let h = '';
+
+    if (S.loSub === 'today') {
+      const r = R[0], y = R[1];
+      const set = new Set(r.lo), yset = new Set(y ? y.lo : []);
+      const roi = [...set].filter(n => yset.has(n)).sort();
+      const lon = [...set].filter(n => n[0] < n[1] && set.has(n[1] + n[0])).sort();
+      const nhay = NUMS.filter((n, i) => r.cnt[i] >= 2);
+      const kep = [...set].filter(n => n[0] === n[1]).sort();
+      const headMute = [], tailMute = [];
+      for (let d = 0; d < 10; d++) { if (!r.lo.some(n => +n[0] === d)) headMute.push(d); if (!r.lo.some(n => +n[1] === d)) tailMute.push(d); }
+      const ganNew = NUMS.filter((n, i) => r.cnt[i] && S.app[i].length > 1 && S.app[i][1] - 1 >= 10).map(n => ({ n, g: S.app[+n][1] - 1 }));
+      h += card('Lô tô ' + r.wd + ' ' + r.date, lotoTable(r) + '<p class="note" style="margin:.4rem 0 0">Ô đỏ là Đề. ×2 = về 2 nháy. Bấm vào số để xem chi tiết.</p>');
+      h += card('Lô về nhiều nháy', nhay.length ? '<div class="balls">' + nhay.map(n => bx(n, r.cnt[+n] + ' nháy', true)).join('') + '</div>' : none, '(từ 2 lần trở lên)');
+      h += card('Lô rơi', roi.length ? '<div class="balls">' + roi.map(n => ball(n)).join('') + '</div>' : none, '(hôm trước ' + (y ? dm(y.date) : '') + ' về, hôm nay về lại)');
+      h += card('Lô gan vừa về', ganNew.length ? '<div class="balls">' + ganNew.sort((a, b) => b.g - a.g).map(x => bx(x.n, 'gan ' + x.g + ' ngày', true)).join('') + '</div>' : none, '(trước đó ≥10 ngày chưa về)');
+      h += card('Lô lộn cùng về', lon.length ? '<div class="balls">' + lon.map(n => '<span>' + ball(n) + ' ' + ball(n[1] + n[0]) + '</span>').join('') + '</div>' : none, '(cả xy và yx)');
+      h += card('Lô kép hôm nay', kep.length ? '<div class="balls">' + kep.map(n => ball(n, true)).join('') + '</div>' : none);
+      h += card('Đầu câm · Đuôi câm', '<p style="margin:0;font-size:1.1rem"><b>Đầu câm:</b> ' + (headMute.join(', ') || 'không') + '<br><b>Đuôi câm:</b> ' + (tailMute.join(', ') || 'không') + '</p>', '(không có lô nào)');
+    }
+    if (S.loSub === 'hot') {
+      const list = NUMS.map((n, i) => ({ n, c: cnt[i], d: days[i] })).sort((a, b) => b.c - a.c || a.n.localeCompare(b.n));
+      h += card('Lô về nhiều nhất', table(['Số', 'Lần về', 'Số ngày', ''], list.slice(0, 30).map(x => [ball(x.n, 0, 1), x.c, x.d, bar(x.c, list[0].c)]), [1, 2]), rangeLabel(rows));
+    }
+    if (S.loSub === 'it') {
+      const list = NUMS.map((n, i) => ({ n, c: cnt[i], d: days[i], g: gan(S.app[i]).cur })).sort((a, b) => a.c - b.c || b.g - a.g);
+      const zero = list.filter(x => !x.c);
+      h += card('Lô không về lần nào', zero.length ? '<div class="balls">' + zero.map(x => bx(x.n, x.g + ' ngày', true)).join('') + '</div>' : '<p class="muted" style="margin:0">Số nào cũng đã về ít nhất 1 lần.</p>', rangeLabel(rows));
+      h += card('Lô về ít nhất', table(['Số', 'Lần về', 'Số ngày', 'Chưa về'], list.filter(x => x.c).slice(0, 30).map(x => [ball(x.n, 1, 1), x.c, x.d, x.g + ' ngày']), [1, 2, 3]), rangeLabel(rows));
+    }
+    if (S.loSub === 'gan') {
+      const list = NUMS.map((n, i) => Object.assign({ n }, gan(S.app[i]))).sort((a, b) => b.cur - a.cur);
+      h += card('Lô gan (lâu chưa về)', table(['Số', 'Chưa về', 'Gan max', 'Lần cuối'], list.slice(0, 30).map(x => ({ d: x.last, c: [ball(x.n, 1, 1), '<b>' + x.cur + '</b> ngày' + (x.cur >= x.max * .8 && x.cur >= 10 ? '<br><span class="tag">sát kỷ lục</span>' : ''), x.max, dm(x.last)] })), [1, 2]),
+        '(trên ' + R.length + ' kỳ)');
+    }
+    if (S.loSub === 'streak') {
+      const list = NUMS.map((n, i) => ({ n, s: streak(i), c: R[0].cnt[i] })).filter(x => x.s >= 2).sort((a, b) => b.s - a.s);
+      h += card('Lô đang về liên tiếp', list.length ? table(['Số', 'Liên tiếp', 'Hôm nay'], list.map(x => [ball(x.n, 0, 1), '<b>' + x.s + '</b> ngày', x.c + ' nháy']), [1]) : none);
+      const maxS = NUMS.map((n, i) => { let best = 0, cur = 0; R.forEach(r => { if (r.cnt[i]) { cur++; best = Math.max(best, cur); } else cur = 0; }); return { n, best }; }).sort((a, b) => b.best - a.best);
+      h += card('Kỷ lục về liên tiếp', table(['Số', 'Dài nhất'], maxS.slice(0, 15).map(x => [ball(x.n, 0, 1), x.best + ' ngày']), [1]), '(trên ' + R.length + ' kỳ)');
+    }
+    if (S.loSub === 'nhay') {
+      const multi = countIn(rows, (r, c) => { for (let i = 0; i < 100; i++) if (r.cnt[i] >= 2) c[i]++; });
+      const list = NUMS.map((n, i) => ({ n, m: multi[i], c: cnt[i] })).filter(x => x.m).sort((a, b) => b.m - a.m).slice(0, 25);
+      h += card('Lô hay về nhiều nháy', list.length ? table(['Số', 'Số ngày ≥2 nháy', 'Tổng lần', ''], list.map(x => [ball(x.n, 1, 1), x.m, x.c, bar(x.m, list[0].m)]), [1, 2]) : none, rangeLabel(rows));
+      const recent = []; rows.slice(0, 15).forEach(r => NUMS.forEach((n, i) => { if (r.cnt[i] >= 2) recent.push({ d: r.date, c: [dm(r.date), ball(n, 1, 1), r.cnt[i] + ' nháy'] }); }));
+      h += card('Từng ngày', recent.length ? table(['Ngày', 'Số', 'Nháy'], recent) : none, '(tối đa 15 ngày gần nhất trong khoảng đã chọn)');
+    }
+    if (S.loSub === 'kep') {
+      const c30 = countIn(R.slice(0, 30), (r, c) => r.lo.forEach(x => c[+x]++));
+      const list = [0, 11, 22, 33, 44, 55, 66, 77, 88, 99].map(i => Object.assign({ n: P2(i), c30: c30[i] }, gan(S.app[i])));
+      h += card('Lô kép', table(['Số', '30 ngày', 'Chưa về', 'Gan max'], list.map(x => ({ d: x.last, c: [ball(x.n, 1, 1), x.c30 + ' lần', x.cur + ' ngày', x.max] })), [1, 2, 3]));
+      h += card('Lô kép 30 ngày gần đây', table(['Ngày', 'Lô kép về'], R.slice(0, 30).map(r => ({ d: r.date, c: [dm(r.date), r.lo.filter(n => n[0] === n[1]).sort().map(n => ball(n, 1, 1)).join(' ') || '<span class="muted">không có</span>'] }))));
+    }
+    if (S.loSub === 'dd') {
+      const hd = new Array(10).fill(0), tl = new Array(10).fill(0);
+      rows.forEach(r => r.lo.forEach(n => { hd[+n[0]]++; tl[+n[1]]++; }));
+      const m = Math.max(...hd, ...tl), big = i => '<b style="font-size:1.2rem">' + i + '</b>';
+      h += card('Đầu lô tô', table(['Đầu', 'Lần về', 'TB/ngày', ''], hd.map((v, i) => [big(i), v, (v / N).toFixed(1), bar(v, m)]), [1, 2]), rangeLabel(rows));
+      h += card('Đuôi lô tô', table(['Đuôi', 'Lần về', 'TB/ngày', ''], tl.map((v, i) => [big(i), v, (v / N).toFixed(1), bar(v, m)]), [1, 2]), rangeLabel(rows));
+    }
+    if (S.loSub === 'heat') {
+      const mx = Math.max(1, ...cnt), mn = Math.min(...cnt);
+      h += card('Bảng 00–99', '<div class="heat">' + cnt.map((c, i) => { const a = (c - mn) / ((mx - mn) || 1); return '<button data-n="' + P2(i) + '" style="background:rgba(179,22,29,' + (0.07 + a * 0.85).toFixed(2) + ');color:' + (a > .5 ? '#fff' : 'var(--ink)') + '"><b>' + P2(i) + '</b>' + c + '</button>'; }).join('') +
+        '</div><p class="note">Số nhỏ = số lần về. Màu đậm = về nhiều. Bấm ô để xem chi tiết.</p>', rangeLabel(rows));
+    }
+    if (S.loSub === 'full') {
+      const data = NUMS.map((n, i) => { const g = gan(S.app[i]); return { n, c: cnt[i], cur: g.cur, max: g.max, st: streak(i) }; });
+      const key = S.fullSort;
+      data.sort((a, b) => key === 'n' ? a.n.localeCompare(b.n) : b[key] - a[key]);
+      const th = (k, l) => '<th class="sort num' + (key === k ? ' on' : '') + '" data-sort="' + k + '">' + l + (key === k ? ' ▼' : '') + '</th>';
+      h += card('Bảng đầy đủ 100 số', '<div class="scroll"><table class="list"><thead><tr><th class="sort' + (key === 'n' ? ' on' : '') + '" data-sort="n">Số</th>' + th('c', 'Lần về') + th('cur', 'Gan') + th('max', 'Gan max') + th('st', 'Liên tiếp') + '</tr></thead><tbody>' +
+        data.map(x => '<tr><td>' + ball(x.n, 0, 1) + '</td><td class="num">' + x.c + '</td><td class="num">' + x.cur + '</td><td class="num">' + x.max + '</td><td class="num">' + (x.st || '–') + '</td></tr>').join('') +
+        '</tbody></table></div><p class="note">Bấm tên cột để sắp xếp.</p>', rangeLabel(rows));
+    }
+    $('loOut').innerHTML = h;
+  }
+
+  // ================= ĐỀ (2 số cuối giải ĐB) =================
+  const DE_SUBS = [['recent', 'Đề gần đây'], ['week', 'Theo tuần'], ['month', 'Theo tháng'], ['gan', 'Đề gan'], ['hot', 'Về nhiều'], ['it', 'Về ít'],
+                   ['dd', 'Đầu – đuôi – tổng'], ['cl', 'Chẵn lẻ – to nhỏ'], ['after', 'Đề về sau'], ['wd', 'Theo thứ']];
+  function renderDe() {
+    subnav($('deSub'), DE_SUBS, S.deSub, v => { S.deSub = v; renderDe(); });
+    if (['hot', 'it', 'dd', 'cl'].includes(S.deSub)) chips($('deRange'), RANGES(), S.deN, v => { S.deN = pickN(v); renderDe(); });
+    else chips($('deRange'), [], '', null);
+    const R = S.rows, rows = take(S.deN), N = rows.length, latest = R[0].date;
+    const wds = r => WDS[(new Date(r.t).getUTCDay() + 6) % 7];
+    const cell = r => r ? '<td data-d="' + r.date + '" class="' + (r.de[0] === r.de[1] ? 'kep' : '') + (r.date === latest ? ' today' : '') + '">' + r.de + '</td>' : '<td class="e">·</td>';
+    let h = '';
+
+    if (S.deSub === 'recent') {
+      h += card('Đề 40 ngày gần đây', '<div class="degrid">' + R.slice(0, 40).map(r => '<button data-d="' + r.date + '" class="' + (r.de[0] === r.de[1] ? 'kep' : '') + '"><small>' + wds(r) + ' ' + dm(r.date) + '</small><b>' + r.de + '</b></button>').join('') +
+        '</div><p class="note">Bấm vào ô để xem kết quả ngày đó. Màu vàng là đề kép.</p>');
+    }
+    if (S.deSub === 'week') {
+      const weeks = {};
+      R.forEach(r => { const dow = (new Date(r.t).getUTCDay() + 6) % 7, mon = r.t - dow * 864e5; (weeks[mon] = weeks[mon] || new Array(7))[dow] = r; });
+      const all = Object.keys(weeks).map(Number).sort((a, b) => b - a), keys = all.slice(0, S.deWeeks);
+      const f = t => { const d = new Date(t); return P2(d.getUTCDate()) + '/' + P2(d.getUTCMonth() + 1); };
+      h += card('Bảng đề theo tuần', '<div class="scroll"><table class="dt"><thead><tr><th class="lbl">Tuần</th>' + WDS.map(w => '<th>' + w + '</th>').join('') + '</tr></thead><tbody>' +
+        keys.map(k => '<tr><td class="lbl">' + f(k) + '</td>' + Array.from({ length: 7 }, (_, i) => cell(weeks[k][i])).join('') + '</tr>').join('') +
+        '</tbody></table></div>' + (keys.length < all.length ? '<button class="big-btn full" id="deMoreWeeks" style="margin-top:.6rem">Xem thêm 12 tuần</button>' : '') +
+        '<p class="note">Ô nền vàng là ngày mới nhất. Chữ vàng là đề kép.</p>');
+    }
+    if (S.deSub === 'month') {
+      const years = [...new Set(R.map(r => r.date.slice(6)))];
+      S.deYear = S.deYear || years[0];
+      h += '<div class="chips" id="deYears">' + years.map(y => '<button data-y="' + y + '"' + (y === S.deYear ? ' class="act"' : '') + '>Năm ' + y + '</button>').join('') + '</div>';
+      let t = '<div class="scroll"><table class="dt"><thead><tr><th class="lbl">Ngày</th>' + Array.from({ length: 12 }, (_, i) => '<th>T' + (i + 1) + '</th>').join('') + '</tr></thead><tbody>';
+      for (let d = 1; d <= 31; d++) {
+        t += '<tr><td class="lbl">' + d + '</td>';
+        for (let m = 1; m <= 12; m++) { const i = S.byDate[P2(d) + '/' + P2(m) + '/' + S.deYear]; t += cell(i == null ? null : R[i]); }
+        t += '</tr>';
+      }
+      h += card('Bảng đề theo tháng – ' + S.deYear, t + '</tbody></table></div><p class="note">Vuốt ngang để xem đủ 12 tháng.</p>');
+    }
+    if (S.deSub === 'gan') {
+      const list = NUMS.map((n, i) => Object.assign({ n }, gan(S.appDe[i]))).sort((a, b) => b.cur - a.cur);
+      h += card('Đề lâu chưa về', table(['Đề', 'Chưa về', 'Gan max', 'Lần cuối'], list.slice(0, 40).map(x => ({ d: x.last !== '—' ? x.last : '', c: [ball(x.n, 1, 1), '<b>' + x.cur + '</b> ngày', x.max, dm(x.last)] })), [1, 2]), '(trên ' + R.length + ' kỳ)');
+      const dg = f => { const a = []; for (let i = 0; i < 10; i++) { const k = R.findIndex(r => f(r) === i); a.push(k < 0 ? R.length : k); } return a; };
+      const hg = dg(r => +r.de[0]), tg = dg(r => +r.de[1]), sg = dg(r => (+r.de[0] + +r.de[1]) % 10);
+      h += card('Đầu / Đuôi / Tổng chưa về', table(['Số', 'Đầu', 'Đuôi', 'Tổng'], hg.map((v, i) => ['<b style="font-size:1.2rem">' + i + '</b>', v + ' ngày', tg[i] + ' ngày', sg[i] + ' ngày']), [1, 2, 3]));
+    }
+    if (S.deSub === 'hot' || S.deSub === 'it') {
+      const c = countIn(rows, (r, cc) => cc[+r.de]++);
+      const list = NUMS.map((n, i) => ({ n, c: c[i], last: gan(S.appDe[i]).last, g: gan(S.appDe[i]).cur }));
+      if (S.deSub === 'hot') {
+        list.sort((a, b) => b.c - a.c || a.g - b.g);
+        h += card('Đề về nhiều nhất', table(['Đề', 'Lần về', '', 'Lần cuối'], list.filter(x => x.c).slice(0, 30).map(x => ({ d: x.last, c: [ball(x.n, 1, 1), x.c, bar(x.c, list[0].c), dm(x.last)] })), [1]), rangeLabel(rows));
+      } else {
+        const zero = list.filter(x => !x.c).sort((a, b) => b.g - a.g);
+        h += card('Đề không về lần nào', zero.length ? '<div class="balls">' + zero.map(x => bx(x.n, x.g + ' ngày', true)).join('') + '</div>' : '<p class="muted" style="margin:0">Số nào cũng đã về.</p>', rangeLabel(rows) + ' – số nhỏ là số ngày chưa về');
+        const few = list.filter(x => x.c).sort((a, b) => a.c - b.c || b.g - a.g).slice(0, 25);
+        h += card('Đề về ít nhất', table(['Đề', 'Lần về', 'Chưa về', 'Lần cuối'], few.map(x => ({ d: x.last, c: [ball(x.n, 1, 1), x.c, x.g + ' ngày', dm(x.last)] })), [1, 2]), rangeLabel(rows));
+      }
+    }
+    if (S.deSub === 'dd') {
+      const tbl = (name, f) => {
+        const c = new Array(10).fill(0), g = new Array(10).fill(-1);
+        rows.forEach((r, i) => { const d = f(r); c[d]++; if (g[d] < 0) g[d] = i; });
+        const m = Math.max(...c);
+        return card(name, table(['Số', 'Lần', 'Tỉ lệ', '', 'Chưa về'], c.map((v, i) => ['<b style="font-size:1.2rem">' + i + '</b>', v, pct(v, N), bar(v, m), g[i] < 0 ? '>' + N : g[i] + ' ngày']), [1, 2, 4]), rangeLabel(rows));
+      };
+      h += tbl('Đầu đề (hàng chục)', r => +r.de[0]) + tbl('Đuôi đề (hàng đơn vị)', r => +r.de[1]) + tbl('Tổng đề (đầu + đuôi)', r => (+r.de[0] + +r.de[1]) % 10);
+    }
+    if (S.deSub === 'cl') {
+      const k = {}, idx = {};
+      const add = (key, i) => { k[key] = (k[key] || 0) + 1; if (idx[key] == null) idx[key] = i; };
+      rows.forEach((r, i) => { const a = +r.de[0], b = +r.de[1];
+        add((a % 2 ? 'Lẻ' : 'Chẵn') + ' – ' + (b % 2 ? 'Lẻ' : 'Chẵn'), i); add((a > 4 ? 'To' : 'Nhỏ') + ' – ' + (b > 4 ? 'To' : 'Nhỏ'), i); if (a === b) add('Đề kép', i); });
+      const keys = ['Chẵn – Chẵn', 'Chẵn – Lẻ', 'Lẻ – Chẵn', 'Lẻ – Lẻ', 'Nhỏ – Nhỏ', 'Nhỏ – To', 'To – Nhỏ', 'To – To', 'Đề kép'];
+      const m = Math.max(...keys.map(x => k[x] || 0));
+      h += card('Chẵn lẻ – To nhỏ – Kép', table(['Kiểu (đầu – đuôi)', 'Lần', 'Tỉ lệ', 'Chưa về'], keys.map(x => ['<b>' + x + '</b>' + bar(k[x] || 0, m), k[x] || 0, pct(k[x] || 0, N), idx[x] == null ? '>' + N : idx[x] + ' ngày']), [1, 2, 3]) +
+        '<p class="note">Nhỏ: 0–4 · To: 5–9</p>', rangeLabel(rows));
+      h += card('Từng ngày', table(['Ngày', 'Đề', 'Chẵn/Lẻ', 'To/Nhỏ'], rows.slice(0, 30).map(r => ({ d: r.date, c: [dm(r.date), ball(r.de, 1, 1), (+r.de[0] % 2 ? 'Lẻ' : 'Chẵn') + ' – ' + (+r.de[1] % 2 ? 'Lẻ' : 'Chẵn'), (+r.de[0] > 4 ? 'To' : 'Nhỏ') + ' – ' + (+r.de[1] > 4 ? 'To' : 'Nhỏ')] }))));
+    }
+    if (S.deSub === 'after') {
+      const x = S.deAfter || R[0].de;
+      const next = [], c = new Array(100).fill(0);
+      R.forEach((r, i) => { if (i > 0 && r.de === x) { const nx = R[i - 1]; next.push({ d: nx.date, c: [r.date, dm(nx.date), ball(nx.de, 1, 1)] }); c[+nx.de]++; } });
+      const top = NUMS.map((n, i) => ({ n, c: c[i] })).filter(y => y.c).sort((a, b) => b.c - a.c).slice(0, 12);
+      h += card('Đề về sau đề ' + x, '<p style="margin:0 0 .6rem">Những ngày đề ra <b>' + x + '</b> (' + next.length + ' lần), hôm sau đề ra số nào?</p>' +
+        '<div style="display:grid;grid-template-columns:1fr auto;gap:.5rem"><input class="inp" id="deAfterIn" inputmode="numeric" maxlength="2" value="' + x + '"><button class="big-btn pri" id="deAfterBtn">Xem</button></div>' +
+        (top.length ? '<h2 style="margin:1rem 0 .5rem;font-size:1rem">Hôm sau hay ra</h2><div class="balls">' + top.map(y => bx(y.n, y.c + ' lần', true)).join('') + '</div>' : ''));
+      h += card('Chi tiết từng lần', next.length ? table(['Ngày ra ' + x, 'Hôm sau', 'Đề'], next.slice(0, 40)) : '<p class="muted">Chưa có lần nào.</p>');
+    }
+    if (S.deSub === 'wd') {
+      S.wdPick = S.wdPick || WD[(vnNow().getDay() + 6) % 7];
+      h += '<div class="chips" id="deWd">' + WD.map(w => '<button data-w="' + w + '"' + (w === S.wdPick ? ' class="act"' : '') + '>' + w + '</button>').join('') + '</div>';
+      const list = R.filter(r => r.wd.toLowerCase() === S.wdPick.toLowerCase());
+      const c = countIn(list.slice(0, 52), (r, cc) => cc[+r.de]++);
+      const top = NUMS.map((n, i) => ({ n, c: c[i] })).filter(x => x.c > 1).sort((a, b) => b.c - a.c).slice(0, 12);
+      h += card('Đề ' + S.wdPick + ' gần đây', '<div class="degrid">' + list.slice(0, 20).map(r => '<button data-d="' + r.date + '"><small>' + dm(r.date) + '</small><b>' + r.de + '</b></button>').join('') + '</div>');
+      h += card('Đề hay về ' + S.wdPick, top.length ? '<div class="balls">' + top.map(x => bx(x.n, x.c + ' lần', true)).join('') + '</div>' : '<p class="muted">Không có đề nào về quá 1 lần.</p>', '(52 kỳ gần nhất)');
+    }
+    $('deOut').innerHTML = h;
+  }
+
+  // ================= CHI TIẾT 1 SỐ =================
+  function numberDetail(n) {
+    const i = +n, R = S.rows, g = gan(S.app[i]), gd = gan(S.appDe[i]);
+    const c = k => R.slice(0, k).reduce((a, r) => a + r.cnt[i], 0);
+    const deC = k => R.slice(0, k).filter(r => r.de === n).length;
+    const kv = (l, v, u) => '<div><small>' + l + '</small><b>' + v + '</b> <span>' + (u || '') + '</span></div>';
+    let h = card('Lô ' + n, '<div class="kv">' + kv('Chưa về', g.cur, 'ngày') + kv('Gan lâu nhất', g.max, 'ngày') + kv('7 ngày qua', c(7), 'lần') + kv('30 ngày qua', c(30), 'lần') +
+      kv('100 ngày qua', c(100), 'lần') + kv('Về liên tiếp', streak(i), 'ngày') + '</div>');
+    h += card('Đề ' + n, '<div class="kv">' + kv('Đề chưa về', gd.cur, 'ngày') + kv('Gan đề lâu nhất', gd.max, 'ngày') + kv('Về đề 1 năm', deC(365), 'lần') +
+      '<div><small>Lần cuối về đề</small><b style="font-size:1.05rem">' + gd.last + '</b></div></div>');
+    const hits = S.app[i].slice(0, 15).map(k => { const r = R[k]; const ps = ORDER.filter(p => r[p].some(x => x.slice(-2) === n)).map(p => LBL[p]); return { d: r.date, c: [r.date, r.cnt[i] + ' nháy', ps.join(', ')] }; });
+    h += card('Các ngày về gần đây', table(['Ngày', 'Nháy', 'Giải'], hits) + '<p class="note">Bấm vào dòng để xem kết quả ngày đó.</p>');
+    return h;
+  }
+  function openSheet(title, body) {
+    $('sheetT').innerHTML = title;
+    $('sheetBody').innerHTML = body;
+    $('sheetBg').style.display = 'block';
+    $('sheet').scrollTop = 0;
+    requestAnimationFrame(() => $('sheet').classList.add('open'));
+  }
+  function closeSheet() { $('sheet').classList.remove('open'); $('sheetBg').style.display = 'none'; }
+
+  // ================= SỬA KẾT QUẢ =================
+  function openEditor(date) {
+    const r = date && S.byDate[date] != null ? S.rows[S.byDate[date]] : null;
+    const isNew = !r;
+    let h = '<div class="card">';
+    h += isNew ? '<div class="frow"><label>Ngày</label><input class="fin" type="date" id="edDate" value="' + toISO(todayStr()) + '"></div>' : '<input type="hidden" id="edDate" value="' + toISO(date) + '">';
+    h += '<div class="frow"><label>Mã ĐB</label><input class="fin" id="edCode" value="' + esc(r ? r.code.join(' ') : '') + '" placeholder="VD: 7MG 11MG 10MG" autocapitalize="characters"></div>';
+    ORDER.forEach(k => {
+      const fc = LEN[k] === 5 ? Math.min(COUNT[k], 2) : LEN[k] === 2 ? 4 : 3;
+      h += '<div class="frow"><label>' + LBL[k] + '</label><div class="fgrid c' + fc + '">';
+      for (let i = 0; i < COUNT[k]; i++) h += '<input class="fin ed" data-k="' + k + '" inputmode="numeric" maxlength="' + LEN[k] + '" placeholder="' + '0'.repeat(LEN[k]) + '" value="' + esc(r && r[k][i] || '') + '">';
+      h += '</div></div>';
+    });
+    h += '<div class="frow" style="grid-template-columns:1fr"><label>Ghi chú của bạn</label><textarea class="fin" id="edNote" placeholder="Ghi chú cho ngày này…">' + esc(r ? r.note : '') + '</textarea></div>';
+    h += '<div class="frow"><label>Mã PIN</label><input class="fin" id="edPin" type="password" inputmode="numeric" maxlength="8" value="' + esc(store.get('xsmb-pin', '')) + '" placeholder="4–8 số"></div>';
+    h += '<p class="note">Lần đầu lưu: mã PIN bạn nhập sẽ trở thành mã PIN của app (máy này sẽ nhớ).</p>';
+    h += '<div id="edErr"></div><button class="big-btn pri full" id="edSave">💾 Lưu</button>';
+    if (r && r.manual) h += '<button class="big-btn full" id="edReset" style="margin-top:.5rem">↺ Bỏ sửa, lấy lại số liệu gốc</button>';
+    h += '</div>';
+    openSheet(isNew ? '➕ Thêm ngày' : '✏️ Sửa ' + r.wd + ' ' + r.date, h);
+  }
+  function editorValues() {
+    const date = fromISO($('edDate').value || '');
+    const v = { date, pin: $('edPin').value.trim(), code: $('edCode').value.toUpperCase().trim(), note: $('edNote').value.trim() };
+    let bad = false;
+    ORDER.forEach(k => { v[k] = []; });
+    document.querySelectorAll('.ed').forEach(el => {
+      const s = el.value.replace(/\D/g, ''); el.value = s;
+      const ok = !s || s.length === LEN[el.dataset.k];
+      el.classList.toggle('bad', !ok); if (!ok) bad = true;
+      if (s) v[el.dataset.k].push(s);
+    });
+    if (!/^\d{2}\/\d{2}\/\d{4}$/.test(date)) return { err: 'Chọn ngày.' };
+    if (bad) return { err: 'Ô viền đỏ chưa đủ chữ số.' };
+    if (!v.db.length) return { err: 'Cần nhập giải đặc biệt.' };
+    if (!/^\d{4,8}$/.test(v.pin)) return { err: 'Nhập mã PIN (4–8 chữ số).' };
+    return v;
+  }
+  function doSave() {
+    const v = editorValues();
+    if (v.err) { $('edErr').innerHTML = '<div class="err">' + v.err + '</div>'; return; }
+    const arg = Object.assign({}, v); ORDER.forEach(k => { arg[k] = v[k].join(' '); });
+    const btn = $('edSave'); btn.setAttribute('disabled', ''); btn.textContent = 'Đang lưu…';
+    const applyLocal = () => { upsertLocal(dayToRaw(Object.assign({ wd: wdOf(v.date) }, v, { code: v.code.split(/[\s,;-]+/).filter(Boolean) }), true, v.note)); saveCache(); };
+    call('saveDay', arg).then(res => {
+      store.set('xsmb-pin', v.pin);
+      applyLocal(); if (res && res.ver) { S.ver = res.ver; saveCache(); }
+      closeSheet(); rerender(); toast('✅ Đã lưu ngày ' + v.date);
+    }).catch(err => {
+      if (err && err.server === undefined && !hasGAS && !navigator.onLine) {
+        // Không có mạng: lưu tạm trên máy, có mạng sẽ tự gửi
+        const q = store.get('xsmb-pending', []); q.push(arg); store.set('xsmb-pending', q);
+        store.set('xsmb-pin', v.pin); applyLocal(); closeSheet(); rerender(); toast('📴 Chưa có mạng – đã lưu trên máy, có mạng sẽ tự gửi', 4000);
+        return;
+      }
+      btn.removeAttribute('disabled'); btn.textContent = '💾 Lưu';
+      $('edErr').innerHTML = '<div class="err">' + esc(err && err.message || err) + '</div>';
+    });
+  }
+  function doReset() {
+    const date = fromISO($('edDate').value), pin = $('edPin').value.trim();
+    $('edReset').setAttribute('disabled', ''); $('edReset').textContent = 'Đang lấy lại…';
+    call('resetDay', { date, pin }).then(() => { closeSheet(); toast('Đã lấy lại số liệu gốc'); S.ver = ''; return refreshData(); })
+      .catch(err => { $('edErr').innerHTML = '<div class="err">' + esc(err && err.message || err) + '</div>'; });
+  }
+  function syncPending() {
+    const q = store.get('xsmb-pending', []);
+    if (!q.length) return;
+    const item = q[0];
+    call('saveDay', item).then(() => { store.set('xsmb-pending', q.slice(1)); toast('Đã gửi phần sửa ngày ' + item.date); syncPending(); })
+      .catch(err => { if (err && err.server) { store.set('xsmb-pending', q.slice(1)); toast('Không lưu được ngày ' + item.date + ': ' + err.message, 5000); } });
+  }
+
+  // ================= TRA SỐ =================
+  function doTra() {
+    const q = $('traNum').value.replace(/\D/g, ''); $('traNum').value = q;
+    if (q.length < 2) { $('traOut').innerHTML = '<div class="lose">Nhập ít nhất 2 chữ số.</div>'; return; }
+    if (q.length === 2) { $('traOut').innerHTML = numberDetail(q); return; }
+    const hits = [];
+    S.rows.forEach(r => ORDER.forEach(k => r[k].forEach(n => { if (n.length >= q.length && n.slice(-q.length) === q) hits.push({ d: r.date, c: [r.date, LBL[k], '<b>' + esc(n.slice(0, -q.length)) + '<span style="color:var(--red)">' + q + '</span></b>'] }); })));
+    $('traOut').innerHTML = card('Số đuôi ' + q, '<p style="margin:0 0 .6rem;font-size:1.05rem">Về <b>' + hits.length + '</b> lần trong ' + S.rows.length + ' kỳ' + (hits[0] ? ', lần cuối <b>' + hits[0].d + '</b>' : '') + '.</p>' + (hits.length ? table(['Ngày', 'Giải', 'Số'], hits.slice(0, 100)) : ''));
+  }
+
+  // ================= THÊM =================
+  function renderThem() {
+    let h = '';
+    if (S.them === 'menu') {
+      const fs = getFs();
+      h += card('Cỡ chữ', '<div class="fsrow">' + [['16px', 'Vừa'], ['18px', 'Lớn'], ['20px', 'Rất lớn']].map(x => '<button class="big-btn' + (fs === x[0] ? ' act' : '') + '" data-fs="' + x[0] + '" style="font-size:' + x[0] + '">' + x[1] + '</button>').join('') + '</div>');
+      h += '<div class="menu">' +
+        '<button data-them="add"><i>➕</i>Thêm / sửa kết quả một ngày<span>›</span></button>' +
+        '<button data-them="hist"><i>📅</i>Sổ kết quả theo tháng<span>›</span></button>' +
+        '<button data-them="matrix"><i>▦</i>Bảng lô theo từng ngày<span>›</span></button>' +
+        '<button data-them="theme"><i>🌓</i>Chuyển giao diện ' + (document.documentElement.dataset.theme === 'dark' ? 'sáng' : 'tối') + '<span>›</span></button>' +
+        '<button data-them="pin"><i>🔑</i>Đổi mã PIN<span>›</span></button>' +
+        '<button data-them="reload"><i>⟳</i>Tải lại dữ liệu<span>›</span></button>' +
+        '</div>';
+      const R = S.rows, pend = store.get('xsmb-pending', []).length;
+      h += '<p class="note" style="text-align:center;margin-top:1rem">' + R.length + ' kỳ quay · ' + (R.length ? R[R.length - 1].date + ' → ' + R[0].date : '') +
+        '<br>Đồng bộ lần cuối: ' + esc(S.now || '—') + (pend ? '<br>⏳ ' + pend + ' phần sửa chờ gửi' : '') + '</p>';
+    } else if (S.them === 'hist') {
+      const months = [...new Set(S.rows.map(r => r.date.slice(3)))];
+      S.hsMonth = S.hsMonth || months[0];
+      const rows = S.rows.filter(r => r.date.slice(3) === S.hsMonth);
+      h += '<button class="back" data-them="menu">‹ Quay lại</button>';
+      h += '<div class="chips" id="hsMonths">' + months.slice(0, 36).map(m => '<button data-m="' + m + '"' + (m === S.hsMonth ? ' class="act"' : '') + '>Tháng ' + m + '</button>').join('') + '</div>';
+      h += card('Kết quả tháng ' + S.hsMonth, table(['Ngày', 'Đề', 'Giải ĐB', 'Giải nhất'], rows.map(r => ({ d: r.date, c: ['<b>' + dm(r.date) + '</b><br><span class="note">' + r.wd + '</span>', ball(r.de, 1, 1), esc(r.db[0]), esc(r.g1[0])] }))) + '<p class="note">Bấm vào dòng để xem đầy đủ.</p>');
+    } else if (S.them === 'matrix') {
+      const rows = S.rows.slice(0, 20);
+      h += '<button class="back" data-them="menu">‹ Quay lại</button>';
+      let t = '<div class="scroll" style="max-height:70vh"><table class="mx"><thead><tr><th class="f">Số</th>' + rows.map(r => '<th>' + dm(r.date).replace('/', '<br>') + '</th>').join('') + '</tr></thead><tbody>';
+      NUMS.forEach((n, i) => { t += '<tr><td class="f" data-n="' + n + '">' + n + '</td>' + rows.map(r => { const c = r.cnt[i]; return '<td' + (c ? ' class="c' + Math.min(c, 3) + '"' : '') + '>' + (c || '') + '</td>'; }).join('') + '</tr>'; });
+      h += card('Bảng lô 20 ngày', t + '</tbody></table></div><p class="note">Vàng = 1 nháy, đỏ = 2 nháy, đỏ đậm = 3+. Vuốt để xem thêm.</p>');
+    } else if (S.them === 'pin') {
+      h += '<button class="back" data-them="menu">‹ Quay lại</button>';
+      h += card('Đổi mã PIN', '<div class="frow"><label>PIN cũ</label><input class="fin" id="pinOld" type="password" inputmode="numeric" maxlength="8"></div>' +
+        '<div class="frow"><label>PIN mới</label><input class="fin" id="pinNew" type="password" inputmode="numeric" maxlength="8"></div><div id="pinErr"></div>' +
+        '<button class="big-btn pri full" id="pinSave" style="margin-top:.6rem">Đổi mã PIN</button>');
+    }
+    $('themOut').innerHTML = h;
+  }
+  function getFs() { return store.get('xsmb-fs', '18px'); }
+  function setFs(v) { document.documentElement.style.setProperty('--fs', v); store.set('xsmb-fs', v); }
+  function setTheme(t) { document.documentElement.dataset.theme = t; store.set('xsmb-theme', t); }
+
+  // ================= ĐIỀU HƯỚNG =================
+  const RENDER = { kq: renderKq, lo: renderLo, de: renderDe, tra: () => {}, them: renderThem };
+  function show(v, keepScroll) {
+    S.view = v;
+    document.querySelectorAll('.view').forEach(x => x.classList.toggle('act', x.id === 'v-' + v));
+    document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('act', b.dataset.v === v));
+    if (S.rows.length) RENDER[v]();
+    if (!keepScroll) window.scrollTo(0, 0);
+  }
+  const rerender = () => { if (S.rows.length) RENDER[S.view](); };
+  window.__go = (v, sub) => { if (v === 'lo') S.loSub = sub || S.loSub; if (v === 'de') S.deSub = sub || S.deSub; if (v === 'them') S.them = sub || 'menu'; show(v); };
+  window.__edit = d => openEditor(d);
+
+  $('tabs').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) { if (b.dataset.v === 'them') S.them = 'menu'; show(b.dataset.v); } });
+  document.addEventListener('click', e => {
+    const t = e.target;
+    const n = t.closest('[data-n]');
+    if (n && !t.closest('#sheetT')) { openSheet('<span class="ball r">' + n.dataset.n + '</span>Số ' + n.dataset.n, numberDetail(n.dataset.n)); return; }
+    const ed = t.closest('[data-edit]'); if (ed) { openEditor(ed.dataset.edit); return; }
+    const sortTh = t.closest('th[data-sort]'); if (sortTh) { S.fullSort = sortTh.dataset.sort; renderLo(); return; }
+    const d = t.closest('[data-d]'); if (d && d.dataset.d) { closeSheet(); jumpTo(d.dataset.d); return; }
+    if (t.id === 'edSave') { doSave(); return; }
+    if (t.id === 'edReset') { doReset(); return; }
+    if (t.id === 'kqMore') { S.kqCount += 30; renderKq(); return; }
+    if (t.id === 'deMoreWeeks') { S.deWeeks += 12; renderDe(); return; }
+    if (t.id === 'deAfterBtn') { const v = $('deAfterIn').value.replace(/\D/g, ''); if (v.length === 2) { S.deAfter = v; renderDe(); } return; }
+    if (t.id === 'pinSave') {
+      call('changePin', { pin: $('pinOld').value, newPin: $('pinNew').value }).then(() => { store.set('xsmb-pin', $('pinNew').value); toast('Đã đổi mã PIN'); S.them = 'menu'; renderThem(); })
+        .catch(err => { $('pinErr').innerHTML = '<div class="err">' + esc(err.message || err) + '</div>'; });
+      return;
+    }
+    const y = t.closest('#deYears button[data-y]'); if (y) { S.deYear = y.dataset.y; renderDe(); return; }
+    const w = t.closest('#deWd button[data-w]'); if (w) { S.wdPick = w.dataset.w; renderDe(); return; }
+    const m = t.closest('#hsMonths button[data-m]'); if (m) { S.hsMonth = m.dataset.m; renderThem(); return; }
+    const fsb = t.closest('[data-fs]'); if (fsb) { setFs(fsb.dataset.fs); renderThem(); return; }
+    const th = t.closest('[data-them]');
+    if (th) {
+      const a = th.dataset.them;
+      if (a === 'theme') { setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); renderThem(); }
+      else if (a === 'reload') { S.ver = ''; refreshData().then(() => toast('Đã tải lại dữ liệu')); }
+      else if (a === 'add') openEditor(null);
+      else { S.them = a; renderThem(); window.scrollTo(0, 0); }
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    if (e.target.id === 'traNum') doTra();
+    if (e.target.id === 'deAfterIn') $('deAfterBtn').click();
+  });
+  $('kqPick').onchange = () => { if ($('kqPick').value) jumpTo(fromISO($('kqPick').value)); };
+  $('traBtn').onclick = doTra;
+  $('sheetX').onclick = closeSheet;
+  $('sheetBg').onclick = closeSheet;
+
+  setFs(getFs());
+  setTheme(store.get('xsmb-theme', 'light'));
+
+  function tick() { const d = vnNow(); $('clock').textContent = P2(d.getHours()) + ':' + P2(d.getMinutes()) + ' · ' + P2(d.getDate()) + '/' + P2(d.getMonth() + 1); }
+  tick(); setInterval(tick, 15000);
+  function setOffline() { $('offline').style.display = navigator.onLine ? 'none' : 'block'; }
+  window.addEventListener('online', () => { setOffline(); refreshData(); });
+  window.addEventListener('offline', setOffline);
+  setOffline();
+
+  // ================= TẢI DỮ LIỆU =================
+  // 1) Hiện ngay dữ liệu đã lưu trên máy  2) Hỏi máy chủ có bản mới không (chỉ tải khi có thay đổi)
+  function showData() {
+    $('boot').style.display = 'none';
+    $('syncInfo').textContent = S.now ? 'cập nhật ' + S.now.slice(0, 16) : '';
+    show(S.view, true);
+  }
+  function mergeLive() { const d = S.liveDay; if (d && d.complete && S.byDate[d.date] == null) upsertLocal(dayToRaw(d, false, '', true)); }
+  function refreshData() {
+    return call('getAppData', S.ver).then(d => {
+      if (!d.same) { ingest(d.rows || []); mergeLive(); }
+      S.ver = d.ver; S.now = d.now; saveCache();
+      if (S.rows.length) showData(); else $('boot').innerHTML = 'Chưa có dữ liệu. Vui lòng mở lại sau ít phút.';
+      syncPending();
+    }).catch(e => {
+      if (!S.rows.length) $('boot').innerHTML = '<div class="lose">Không tải được dữ liệu: ' + esc(e && e.message || e) + '<br>Kiểm tra mạng rồi mở lại.</div>';
+      else toast('Không kết nối được – đang xem dữ liệu đã lưu');
+    });
+  }
+  const cached = store.get('xsmb-data', null);
+  if (cached && cached.rows && cached.rows.length) { S.ver = cached.ver; S.now = cached.now; ingest(cached.rows); showData(); }
+  refreshData().then(liveTick);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { liveTick(); if (Date.now() - (refreshData.last || 0) > 60000) { refreshData.last = Date.now(); refreshData(); } } });
+
+  // ================= CÀI LÊN ĐIỆN THOẠI (khi chạy ngoài Apps Script) =================
+  if (!hasGAS && 'serviceWorker' in navigator && location.protocol === 'https:') {
+    const link = document.createElement('link'); link.rel = 'manifest'; link.href = 'manifest.webmanifest'; document.head.appendChild(link);
+    const icon = document.createElement('link'); icon.rel = 'apple-touch-icon'; icon.href = 'icon-192.png'; document.head.appendChild(icon);
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
