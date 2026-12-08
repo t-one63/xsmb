@@ -280,7 +280,7 @@
   // API trực tiếp của nguồn (cho phép gọi thẳng từ trình duyệt) – độ trễ thấp nhất
   const LIVE_JSON = 'https://live.xoso.com.vn/lotteryLive/1/';
   const LIVE_FROM = 18 * 60 + 10, LIVE_TO = 18 * 60 + 45;   // 18:10 – 18:45 giờ VN
-  const LIVE_EVERY = 4000;                                   // hỏi kết quả mỗi 4 giây khi đang quay
+  const LIVE_EVERY = 10000;                                  // khi đang quay: cập nhật mỗi 10 giây
 
   // ================= HẰNG SỐ =================
   const $ = id => document.getElementById(id);
@@ -889,8 +889,8 @@
   setFs(getFs());
   setTheme(store.get('xsmb-theme', 'light'));
 
-  function tick() { const d = vnNow(); $('clock').textContent = P2(d.getHours()) + ':' + P2(d.getMinutes()) + ' · ' + P2(d.getDate()) + '/' + P2(d.getMonth() + 1); }
-  tick(); setInterval(tick, 15000);
+  function tick() { const d = vnNow(); $('clock').textContent = P2(d.getHours()) + ':' + P2(d.getMinutes()) + ':' + P2(d.getSeconds()) + ' · ' + P2(d.getDate()) + '/' + P2(d.getMonth() + 1); }
+  tick(); setInterval(tick, 1000);
   function setOffline() { $('offline').style.display = navigator.onLine ? 'none' : 'block'; }
   window.addEventListener('online', () => { setOffline(); refreshData(); });
   window.addEventListener('offline', setOffline);
@@ -917,8 +917,15 @@
   }
   const cached = store.get('xsmb-data', null);
   if (cached && cached.rows && cached.rows.length) { S.ver = cached.ver; S.now = cached.now; ingest(cached.rows); showData(); }
-  refreshData().then(liveTick);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { liveTick(); if (Date.now() - (refreshData.last || 0) > 60000) { refreshData.last = Date.now(); refreshData(); } } });
+  /** Lúc bình thường không gọi máy chủ: chỉ tải khi trên máy còn thiếu kỳ mới nhất (sau 18:45 là kỳ hôm nay, trước đó là kỳ hôm qua). */
+  function needRefresh() {
+    if (!S.rows.length) return true;
+    const t = vnNow(), afterDraw = t.getHours() * 60 + t.getMinutes() >= LIVE_TO;
+    const want = Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - (afterDraw ? 0 : 864e5);
+    return S.rows[0].t < want && !S.rows[0].temp;
+  }
+  (needRefresh() ? refreshData() : Promise.resolve()).then(liveTick);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { liveTick(); if (needRefresh() && Date.now() - (refreshData.last || 0) > 60000) { refreshData.last = Date.now(); refreshData(); } } });
 
   // ================= CÀI LÊN ĐIỆN THOẠI (khi chạy ngoài Apps Script) =================
   if (!hasGAS && 'serviceWorker' in navigator && location.protocol === 'https:') {

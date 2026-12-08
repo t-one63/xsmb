@@ -1,6 +1,6 @@
 // Service worker: lưu giao diện app trên máy để mở được khi không có mạng.
 // Dữ liệu kết quả được app tự lưu trong localStorage.
-const CACHE = 'xsmb-v1796697691';
+const CACHE = 'xsmb-v1796697850';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
