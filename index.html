@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#9f1d22">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="XSMB">
+<meta name="apple-mobile-web-app-title" content="Hoàng Tuấn">
 <base target="_top">
-<title>XSMB – Kết quả, Lô, Đề</title>
+<title>Xổ Số Hoàng Tuấn</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -32,7 +32,7 @@
   /* ---------- Thanh trên ---------- */
   .top { position:sticky; top:0; z-index:20; background:linear-gradient(135deg,#a3161d,#6e0d12); color:#fff; padding:.55rem 0; padding-top:calc(.55rem + env(safe-area-inset-top)); box-shadow:0 2px 8px rgba(0,0,0,.15); }
   .top .wrap { display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
-  .top h1 { margin:0; font-size:1.2rem; font-weight:800; }
+  .top h1 { margin:0; font-size:1.2rem; font-weight:800; white-space:nowrap; }
   .top .clock { font-size:.9rem; font-weight:600; opacity:.95; text-align:right; line-height:1.25; }
   .top .clock small { display:block; font-size:.72rem; opacity:.85; font-weight:500; }
   .livedot { display:inline-block; width:.6rem; height:.6rem; border-radius:50%; background:#ffd54a; margin-right:.35rem; animation:blink 1s infinite; vertical-align:middle; }
@@ -211,7 +211,7 @@
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <h1>Xổ số miền Bắc</h1>
+  <h1>Xổ Số Hoàng Tuấn</h1>
   <div class="clock"><span id="liveDot"></span><span id="clock"></span><small id="syncInfo"></small></div>
 </div></header>
 <div class="offline" id="offline">Đang không có mạng – xem dữ liệu đã lưu trên máy</div>
@@ -417,8 +417,7 @@
       '<div class="dayhead"><div class="t">' + esc(r.wd) + ' ' + (r.manual ? '<span class="tag">đã sửa</span>' : '') + (r.temp ? '<span class="tag g">vừa quay xong</span>' : '') +
       '<small>' + r.date + '</small></div><button class="dechip" data-n="' + r.de + '">Đề <b>' + r.de + '</b></button></div>' +
       board(r) + lotoTable(r) +
-      (r.note ? '<div class="daynote">📝 ' + esc(r.note) + '</div>' : '') +
-      '<button class="editbtn" data-edit="' + r.date + '">✏️ Sửa / ghi chú ngày ' + dm(r.date) + '</button></div>';
+      '</div>';
   }
 
   // ================= KẾT QUẢ (danh sách 30 ngày) =================
@@ -707,11 +706,13 @@
   function closeSheet() { $('sheet').classList.remove('open'); $('sheetBg').style.display = 'none'; }
 
   // ================= SỬA KẾT QUẢ =================
+  /** Mở form sửa. Chọn ngày khác trong form sẽ nạp lại số liệu của ngày đó (nếu đã có). */
   function openEditor(date) {
-    const r = date && S.byDate[date] != null ? S.rows[S.byDate[date]] : null;
-    const isNew = !r;
+    date = date || (S.rows[0] ? S.rows[0].date : todayStr());
+    const r = S.byDate[date] != null ? S.rows[S.byDate[date]] : null;
     let h = '<div class="card">';
-    h += isNew ? '<div class="frow"><label>Ngày</label><input class="fin" type="date" id="edDate" value="' + toISO(todayStr()) + '"></div>' : '<input type="hidden" id="edDate" value="' + toISO(date) + '">';
+    h += '<div class="frow"><label>Ngày</label><input class="fin" type="date" id="edDate" value="' + toISO(date) + '"></div>';
+    h += '<p class="note" style="margin:.3rem 0 0">' + (r ? 'Đang sửa kết quả ' + r.wd + ' ' + r.date + '.' : 'Ngày này chưa có kết quả – nhập để thêm mới.') + '</p>';
     h += '<div class="frow"><label>Mã ĐB</label><input class="fin" id="edCode" value="' + esc(r ? r.code.join(' ') : '') + '" placeholder="VD: 7MG 11MG 10MG" autocapitalize="characters"></div>';
     ORDER.forEach(k => {
       const fc = LEN[k] === 5 ? Math.min(COUNT[k], 2) : LEN[k] === 2 ? 4 : 3;
@@ -719,17 +720,17 @@
       for (let i = 0; i < COUNT[k]; i++) h += '<input class="fin ed" data-k="' + k + '" inputmode="numeric" maxlength="' + LEN[k] + '" placeholder="' + '0'.repeat(LEN[k]) + '" value="' + esc(r && r[k][i] || '') + '">';
       h += '</div></div>';
     });
-    h += '<div class="frow" style="grid-template-columns:1fr"><label>Ghi chú của bạn</label><textarea class="fin" id="edNote" placeholder="Ghi chú cho ngày này…">' + esc(r ? r.note : '') + '</textarea></div>';
     h += '<div class="frow"><label>Mã PIN</label><input class="fin" id="edPin" type="password" inputmode="numeric" maxlength="8" value="' + esc(store.get('xsmb-pin', '')) + '" placeholder="4–8 số"></div>';
     h += '<p class="note">Lần đầu lưu: mã PIN bạn nhập sẽ trở thành mã PIN của app (máy này sẽ nhớ).</p>';
     h += '<div id="edErr"></div><button class="big-btn pri full" id="edSave">💾 Lưu</button>';
     if (r && r.manual) h += '<button class="big-btn full" id="edReset" style="margin-top:.5rem">↺ Bỏ sửa, lấy lại số liệu gốc</button>';
     h += '</div>';
-    openSheet(isNew ? '➕ Thêm ngày' : '✏️ Sửa ' + r.wd + ' ' + r.date, h);
+    openSheet('✏️ Sửa kết quả', h);
+    $('edDate').onchange = () => { if ($('edDate').value) openEditor(fromISO($('edDate').value)); };
   }
   function editorValues() {
     const date = fromISO($('edDate').value || '');
-    const v = { date, pin: $('edPin').value.trim(), code: $('edCode').value.toUpperCase().trim(), note: $('edNote').value.trim() };
+    const v = { date, pin: $('edPin').value.trim(), code: $('edCode').value.toUpperCase().trim(), note: '' };
     let bad = false;
     ORDER.forEach(k => { v[k] = []; });
     document.querySelectorAll('.ed').forEach(el => {
@@ -796,7 +797,7 @@
       const fs = getFs();
       h += card('Cỡ chữ', '<div class="fsrow">' + [['16px', 'Vừa'], ['18px', 'Lớn'], ['20px', 'Rất lớn']].map(x => '<button class="big-btn' + (fs === x[0] ? ' act' : '') + '" data-fs="' + x[0] + '" style="font-size:' + x[0] + '">' + x[1] + '</button>').join('') + '</div>');
       h += '<div class="menu">' +
-        '<button data-them="add"><i>➕</i>Thêm / sửa kết quả một ngày<span>›</span></button>' +
+        '<button data-them="add"><i>✏️</i>Sửa kết quả một ngày<span>›</span></button>' +
         '<button data-them="hist"><i>📅</i>Sổ kết quả theo tháng<span>›</span></button>' +
         '<button data-them="matrix"><i>▦</i>Bảng lô theo từng ngày<span>›</span></button>' +
         '<button data-them="theme"><i>🌓</i>Chuyển giao diện ' + (document.documentElement.dataset.theme === 'dark' ? 'sáng' : 'tối') + '<span>›</span></button>' +
@@ -899,7 +900,7 @@
   // 1) Hiện ngay dữ liệu đã lưu trên máy  2) Hỏi máy chủ có bản mới không (chỉ tải khi có thay đổi)
   function showData() {
     $('boot').style.display = 'none';
-    $('syncInfo').textContent = S.now ? 'cập nhật ' + S.now.slice(0, 16) : '';
+    $('syncInfo').textContent = S.now ? 'cập nhật ' + S.now.slice(11, 16) : '';
     show(S.view, true);
   }
   function mergeLive() { const d = S.liveDay; if (d && d.complete && S.byDate[d.date] == null) upsertLocal(dayToRaw(d, false, '', true)); }
